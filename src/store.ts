@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia'
 import { shallowRef } from 'vue'
 import { workspace } from './core/state'
+import { sheetWorkspace } from './core/sheets'
+import type { SheetDoc } from './core/sheets'
 
 export const useWorkspace = defineStore('workspace', () => {
   const state = shallowRef(workspace.state())
@@ -8,4 +10,10 @@ export const useWorkspace = defineStore('workspace', () => {
   return { state }
 })
 
-export { workspace }
+export const useSheets = defineStore('sheets', () => {
+  const registry = shallowRef<Record<string, SheetDoc>>(sheetWorkspace.snapshot())
+  sheetWorkspace.subscribe(() => { registry.value = sheetWorkspace.snapshot() })
+  return { registry }
+})
+
+export { workspace, sheetWorkspace }

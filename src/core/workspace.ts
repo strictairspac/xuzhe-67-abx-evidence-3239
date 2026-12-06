@@ -1,7 +1,21 @@
 import config from '../../brief.json'
 
 export const meta = config
-export const routes = ['/', '/records', '/workbench', '/handoff'] as const
+export const routes = ['/', '/answer', '/records', '/workbench', '/handoff'] as const
+export const navItems = [
+  { path: '/', label: meta.modules[0] },
+  { path: '/answer', label: meta.modules[1] },
+  { path: '/records', label: meta.modules[2] },
+  { path: '/workbench', label: meta.modules[3] },
+  { path: '/handoff', label: meta.modules[4] },
+] as const
+export const moduleLabel = {
+  overview: meta.modules[0],
+  answer: meta.modules[1],
+  records: meta.modules[2],
+  workbench: meta.modules[3],
+  handoff: meta.modules[4],
+} as const
 export const roles = [
   { value: 'operator', label: '录入员' },
   { value: 'reviewer', label: '复核员' },
@@ -14,6 +28,13 @@ export function numberLabel(value: number) {
 
 export function rowTime(value: string) {
   return new Intl.DateTimeFormat('zh-CN', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value))
+}
+
+export function clockLabel(seconds: number) {
+  const safe = Number.isFinite(seconds) && seconds > 0 ? seconds : 0
+  const minutes = Math.floor(safe / 60)
+  const rest = safe - minutes * 60
+  return `${minutes}:${rest.toFixed(1).padStart(4, '0')}`
 }
 
 export function applyTheme() {

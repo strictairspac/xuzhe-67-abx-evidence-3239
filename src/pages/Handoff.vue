@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { exportHandoff } from '../core/exports'
-import { meta, rowTime } from '../core/workspace'
+import { meta, moduleLabel, rowTime } from '../core/workspace'
 import { useWorkspace, workspace } from '../store'
 import ResultPanel from '../components/ResultPanel.vue'
 import SectionHead from '../components/SectionHead.vue'
@@ -21,7 +21,7 @@ function choose(id: string) {
 
 <template>
   <main>
-    <SectionHead :title="meta.modules[3]" hint="检查输入快照和演算结论，签发并导出交接凭证。" />
+    <SectionHead :title="moduleLabel.handoff" hint="检查输入快照和演算结论，签发并导出交接凭证。" />
     <div v-if="run" class="work-grid">
       <div class="result-stack">
         <section class="panel"><h2>演算历史</h2><div class="run-list">
@@ -43,6 +43,6 @@ function choose(id: string) {
       </div>
       <ResultPanel :result="run.result" />
     </div>
-    <section v-else class="empty">暂无结果。<RouterLink class="app-link" to="/workbench">前往{{ meta.modules[2] }}</RouterLink></section>
+    <section v-else class="empty">暂无结果。<RouterLink class="app-link" to="/workbench">前往{{ moduleLabel.workbench }}</RouterLink></section>
   </main>
 </template>

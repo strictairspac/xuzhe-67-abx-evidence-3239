@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { meta } from '../core/workspace'
+import { meta, moduleLabel } from '../core/workspace'
 import { controls, scenarios } from '../domain/controls'
 import { useWorkspace, workspace } from '../store'
 import FieldInput from '../components/FieldInput.vue'
@@ -30,7 +30,7 @@ function submit() {
 
 <template>
   <main>
-    <SectionHead :title="meta.modules[2]" hint="选择方案与输入记录，生成可以复核的结果。" />
+    <SectionHead :title="moduleLabel.workbench" hint="选择方案与输入记录，生成可以复核的结果。" />
     <div class="work-grid">
       <form class="panel" novalidate @submit.prevent="submit">
         <h2>演算方案</h2><ScenarioPicker :active="scenarioIndex" @choose="choose" />
@@ -42,7 +42,7 @@ function submit() {
           <label v-for="item in app.state.items" :key="item.id"><input type="checkbox" :checked="!excluded.includes(item.id)" @change="toggle(item.id)" />{{ item.name }}</label>
         </fieldset>
         <div class="actions"><AppButton primary type="submit" :disabled="app.state.role === 'reader'">{{ meta.action }}</AppButton>
-          <RouterLink v-if="run" class="app-link" to="/handoff">转到{{ meta.modules[3] }}</RouterLink>
+          <RouterLink v-if="run" class="app-link" to="/handoff">转到{{ moduleLabel.handoff }}</RouterLink>
         </div>
         <p v-if="error" class="feedback" role="alert">{{ error }}</p>
       </form>

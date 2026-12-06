@@ -1,6 +1,6 @@
 import { fields, seedRecords } from '../domain/records'
 import { controls } from '../domain/controls'
-import { readState, writeState } from './storage'
+import { readState, writeState, WORKSPACE_KEY } from './storage'
 import { evaluate } from '../domain/analysis'
 import { validateFields } from './validation'
 import type { Item, Parameters, Role, Snapshot, State } from './types'
@@ -9,17 +9,47 @@ export function createWorkspace() {
   let current: State = readState() ?? { items: structuredClone(seedRecords), runs: [], handoffs: [], role: 'operator' }
   const observers = new Set<() => void>()
 
+  function notify() {
+    for (const refresh of observers) refresh()
+  }
+
   function commit(next: State) {
     const error = writeState(next)
     if (!error) {
       current = next
-      for (const refresh of observers) refresh()
+      notify()
     }
     return error
   }
 
+  // 其他窗口（如盲听答卷窗口）直接追加答卷记录后，本窗口同步最新工作区。
+  if (typeof window !== 'undefined') {
+    window.addEventListener('storage', event => {
+      if (event.key !== WORKSPACE_KEY) return
+      const next = readState()
+      if (next) {
+        current = next
+        notify()
+      }
+    })
+    window.addEventListener('abx:workspace-changed', () => {
+      const next = readState()
+      if (next) {
+        current = next
+        notify()
+      }
+    })
+  }
+
   return {
     state: () => current,
+    refresh() {
+      const next = readState()
+      if (next) {
+        current = next
+        notify()
+      }
+    },
     subscribe(refresh: () => void) {
       observers.add(refresh)
       return () => { observers.delete(refresh) }
